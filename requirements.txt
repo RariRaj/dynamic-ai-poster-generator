@@ -1,0 +1,6 @@
+pillow
+requests
+python-dotenv
+mediapipe
+numpy
+gradio

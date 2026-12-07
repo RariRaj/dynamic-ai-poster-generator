@@ -1,0 +1,35 @@
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Input photographs and generated images
+inputs/
+outputs/
+
+# Model weights
+models/
+*.tflite
+
+# Gradio temporary files
+.gradio/
+flagged/
+
+# IDE settings
+.vscode/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
