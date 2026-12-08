@@ -307,9 +307,9 @@ The available provider routes and actual accepted/returned dimensions depend on 
 
 ## 11. API integration
 
-**Method:** `POST`  
-**Local endpoint:** `http://127.0.0.1:3001/v1/images/generations`  
-**Authentication:** `Authorization: Bearer <unified-gateway-key>`  
+**Method:** `POST`
+**Local endpoint:** `http://127.0.0.1:3001/v1/images/generations`
+**Authentication:** `Authorization: Bearer <unified-gateway-key>`
 **Content type:** `application/json`
 
 Illustrative request with a reference image (Base64 placeholder is not a valid executable image):
@@ -402,3 +402,96 @@ AI-generated text and facial resemblance are not guaranteed. Always review the f
 ## 17. Project access
 
 Developed as part of an AI infrastructure and Agentic AI internship project. Intended for authorized development and mentor review. Repository access and redistribution are subject to the applicable project confidentiality and organizational requirements.
+
+## Cloud Deployment
+
+The Dynamic AI Poster Generator is deployed on Render using a two-service architecture.
+
+### Live Application
+
+https://dynamic-ai-poster-generator-ooaa.onrender.com
+
+The application requires authentication for authorized access.
+
+### Deployment Architecture
+
+```text
+User / Browser
+      |
+      v
+Gradio Application (Render)
+      |
+      |-- Dynamic Prompt Builder
+      |-- MediaPipe Background Removal
+      |-- Reference Image Preprocessing
+      |
+      v
+Enhanced FreeLLMAPI Gateway (Render)
+      |
+      |-- Authentication
+      |-- Model Routing
+      |-- Quota Management
+      |
+      v
+Cloudflare Workers AI
+      |
+      v
+Generated Poster
+```
+
+### Deployment Configuration
+
+- Hosting platform: Render
+- Deployment method: Docker
+- Instance type: Free
+- Python version: 3.11.9
+- MediaPipe version: 0.10.21
+- NumPy version: 1.26.4
+- OpenCV Contrib version: 4.11.0.86
+- Gradio version: 6.33.0
+- Deployment branch: `feature/render-deployment`
+
+### Deployment Challenges and Solutions
+
+| Challenge | Solution |
+|---|---|
+| Gateway connectivity failure | Configured the remote Render gateway URL |
+| HTTP 401 authentication error | Configured the correct unified API key |
+| Provider content-safety rejection | Implemented custom exception handling |
+| Missing Linux library `libGLESv2.so.2` | Migrated to Docker and installed Linux system dependencies |
+| MediaPipe native CPU detection crash | Used compatible MediaPipe, NumPy and OpenCV versions |
+| Model unavailable in GitHub | Automated official model download with SHA-256 verification |
+
+### Security Measures
+
+- Environment-based credential configuration
+- Gradio login authentication
+- Restricted gateway endpoints
+- Reference-image validation
+- Request size and concurrency restrictions
+- Automatic cache cleanup
+- Exclusion of secrets and personal images from version control
+- Cloudflare quota management
+
+### Testing Results
+
+- Six automated Python service tests passed.
+- Local end-to-end poster generation succeeded.
+- Cloud gateway authentication was verified.
+- Cloud-based text-to-image generation succeeded.
+- Cloud-based reference-image generation succeeded.
+- Complete poster generation through the deployed Gradio application succeeded.
+
+### Known Limitations
+
+- Free Render instances may experience cold-start delays.
+- Image generation depends on available Cloudflare inference quota.
+- AI-generated text may contain spelling or typography errors.
+- Provider safety filters may reject certain image and prompt combinations.
+- The deployment is intended for a controlled demonstration rather than large-scale production use.
+
+### Future Enhancements
+
+- Hybrid AI artwork generation with Pillow-based accurate text rendering.
+- Custom font selection and poster layout controls.
+- Improved typography and text placement.
