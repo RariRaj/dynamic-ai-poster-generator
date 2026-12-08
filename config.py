@@ -58,3 +58,30 @@ MODEL_DIR = BASE_DIR / "models"
 SEGMENTATION_MODEL_PATH = MODEL_DIR / "selfie_segmenter.tflite"
 
 SEGMENTATION_THRESHOLD = 0.5
+# Gradio deployment configuration
+
+APP_HOST = os.getenv("APP_HOST", "127.0.0.1")
+
+APP_PORT = int(os.getenv("PORT", "7860"))
+
+APP_ENV = os.getenv("APP_ENV", "development")
+
+IS_PRODUCTION = APP_ENV == "production"
+
+APP_USERNAME = os.getenv("APP_USERNAME", "")
+
+APP_PASSWORD = os.getenv("APP_PASSWORD", "")
+
+
+def get_app_auth():
+    """Configure authentication for the Gradio application."""
+
+    if APP_USERNAME and APP_PASSWORD:
+        return (APP_USERNAME, APP_PASSWORD)
+
+    if IS_PRODUCTION:
+        raise RuntimeError(
+            "APP_USERNAME and APP_PASSWORD are required " "in production."
+        )
+
+    return None

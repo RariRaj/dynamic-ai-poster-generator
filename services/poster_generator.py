@@ -22,6 +22,10 @@ from services.input_validation import (
 )
 
 
+class ContentSafetyError(RuntimeError):
+    """Raised when the AI provider flags generated content."""
+
+
 def generate_poster(
     prompt: str,
     reference_image: str | None = None,
@@ -79,6 +83,9 @@ def generate_poster(
     print("\nSending image generation request...")
     print("Model:", model)
     print("Poster dimensions:", size)
+    print("Gateway endpoint:", url)
+    print("Prompt length:", len(prompt))
+    print("Reference image length:", len(reference_image or ""))
     print(
         "Reference image:",
         "Included" if reference_image else "Not included",
@@ -109,6 +116,32 @@ def generate_poster(
     # 10. Handle API errors
     if not response.ok:
 
+        error_type = "unknown_error"
+        error_message = "Gateway rejected the request."
+
+        try:
+            error_data = response.json()
+            error_details = error_data.get("error", {})
+
+            if isinstance(error_details, dict):
+                error_type = error_details.get("type", "unknown_error")
+
+                error_message = error_details.get("message", error_message)
+
+        except (ValueError, AttributeError):
+            pass
+
+        print("\n--- Gateway Error Details ---")
+        print("HTTP status:", response.status_code)
+        print("Error type:", error_type)
+        print("Error message:", str(error_message)[:500])
+        print("-----------------------------\n")
+        # Handle provider content-safety rejections
+        if "output has been flagged" in str(error_message).lower():
+            raise ContentSafetyError(
+                "The AI provider flagged the generated output "
+                "under its content-safety policy."
+            )
         raise RuntimeError(
             f"Image generation failed: "
             f"HTTP {response.status_code}\n"

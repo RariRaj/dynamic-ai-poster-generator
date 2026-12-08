@@ -19,6 +19,13 @@ from services.input_validation import (
 )
 
 from services.prompt_builder import build_prompt
+from config import (
+    APP_HOST,
+    APP_PORT,
+    IS_PRODUCTION,
+    get_app_auth,
+)
+from services.poster_generator import ContentSafetyError
 
 # Available image models
 
@@ -204,6 +211,12 @@ def generate_from_ui(
             message = "Image generation timed out."
         elif "Unable to connect" in str(error):
             message = "FreeLLMAPI is not reachable."
+        elif isinstance(error, ContentSafetyError):
+            message = (
+                "The AI provider flagged the generated output "
+                "under its content-safety policy. "
+                "Please review your prompt and reference image."
+            )
         else:
             message = (
                 "Generation failed. Check the local " "application and gateway logs."
@@ -230,6 +243,7 @@ def generate_from_ui(
 
 with gr.Blocks(
     title="AI Personalized Poster Generator",
+    delete_cache=(3600, 3600),
 ) as demo:
 
     gr.Markdown("""
@@ -432,19 +446,25 @@ with gr.Blocks(
     )
 
 
-# Launch local application
+# Launch application locally or on Render
 
 if __name__ == "__main__":
 
-    demo.queue().launch(
-        server_name="127.0.0.1",
-        server_port=7860,
+    demo.queue(
+        max_size=5,
+        default_concurrency_limit=1,
+    ).launch(
+        server_name=APP_HOST,
+        server_port=APP_PORT,
         share=False,
-        inbrowser=True,
+        inbrowser=not IS_PRODUCTION,
+        auth=get_app_auth(),
         max_file_size="10mb",
+        show_error=False,
         blocked_paths=[
             str(BASE_DIR / ".env"),
             str(BASE_DIR / ".git"),
             str(BASE_DIR / ".venv"),
+            str(BASE_DIR / "models"),
         ],
     )
