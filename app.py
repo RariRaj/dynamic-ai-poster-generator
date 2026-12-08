@@ -1,5 +1,5 @@
 import gradio as gr
-
+import traceback
 from config import (
     BASE_DIR,
     IMAGE_MODEL,
@@ -111,7 +111,9 @@ def preview_prompt(
         return prompt
 
     except Exception as error:
-
+        print("\n--- Application Error Traceback ---")
+        traceback.print_exc()
+        print("-----------------------------------\n")
         return f"Unable to preview prompt: {error}"
 
 
