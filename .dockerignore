@@ -41,3 +41,5 @@ requirements-dev.txt
 # Operating system files
 .DS_Store
 Thumbs.db
+.venv_compat/
+requirements-backup.txt
